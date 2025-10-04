@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOID Yönetim Paneli</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: #050505;
+            color: #EAEAEA;
+            overflow: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 60%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Animasyonlar */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.99); }
+        }
+        @keyframes elementFadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+         @keyframes subtleFadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        @keyframes messageIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        .animated-element {
+            animation: elementFadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+        
+        .animate-subtle-fade-in {
+            animation: subtleFadeInUp 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000) forwards;
+            opacity: 0;
+        }
+
+        .shake-error {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        .message-in {
+            animation: messageIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Scrollbar Stili */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; border: 2px solid #0a0a0a; }
+        ::-webkit-scrollbar-thumb:hover { background: #333; }
+
+        /* Sidebar Link Stilleri */
+        .sidebar-link {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .sidebar-link:hover {
+            background-color: #1a1a1a;
+            color: #FFFFFF;
+            transform: translateX(5px);
+        }
+        .sidebar-link.active {
+            background-color: #f0f0f0;
+            color: #050505;
+            font-weight: 700;
+        }
+        .sidebar-link.active svg { stroke: #050505; }
+
+        /* Genel Stiller */
+        .card {
+            background-color: #111111;
+            border: 1px solid #222;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.06), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+        .card:hover::before {
+            opacity: 1;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255,255,255,0.08);
+            border-color: #444;
+        }
+        
+        .yt-card .step-number {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .yt-card:hover .step-number {
+            background-color: #ffffff;
+            color: #050505;
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .section.active {
+            display: flex; /* Flexbox için değiştirildi */
+        }
+
+        .section-title {
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%);
+            transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .section.active .section-title::after {
+            width: 150px;
+        }
+        
+        /* Sohbet Stilleri */
+        .message-wrapper {
+            display: flex;
+            margin-bottom: 1rem;
+            opacity: 0;
+        }
+        .message-wrapper.user { justify-content: flex-end; }
+        .message-wrapper.bot { justify-content: flex-start; }
+        .message-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 1.25rem;
+            max-width: 75%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .message-wrapper.user .message-bubble {
+            background-color: #f0f0f0;
+            color: #111;
+            border-bottom-right-radius: 0.5rem;
+        }
+        .message-wrapper.bot .message-bubble {
+            background-color: #1a1a1a;
+            color: #EAEAEA;
+            border: 1px solid #2a2a2a;
+            border-bottom-left-radius: 0.5rem;
+        }
+        .sender-name {
+            font-weight: 700;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+            color: #999;
+        }
+        .message-wrapper.user .sender-name { color: #555; }
+        .message-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        .timestamp {
+            font-size: 0.75rem;
+            text-align: right;
+            margin-top: 0.5rem;
+            color: #666;
+        }
+        .message-wrapper.bot .timestamp { color: #555; }
+        
+        .app-screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <canvas id="login-canvas" class="absolute top-0 left-0 w-full h-full z-0"></canvas>
+    
+    <!-- Giriş Ekranı -->
+    <div id="login-screen" class="app-screen fade-in">
+        <div class="w-full max-w-sm z-10">
+            <form id="login-form" class="bg-[#111]/50 backdrop-blur-md border border-[#222] rounded-2xl shadow-2xl shadow-red-500/20 p-8 space-y-6 text-center">
+                 <div class="mb-6 animate-subtle-fade-in">
+                    <p class="text-xs font-thin text-gray-400 tracking-[0.7em]">STOID</p>
+                    <h1 class="text-4xl font-extralight text-white tracking-[0.1em]">EVOLUTION</h1>
+                </div>
+                <div class="relative animate-subtle-fade-in" style="animation-delay: 100ms;">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </span>
+                    <input type="password" id="password" placeholder="Şifreniz" class="w-full bg-black border-2 border-[#333] text-white placeholder-gray-500 rounded-lg py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/50 transition-all duration-300">
+                </div>
+                <button type="submit" class="w-full bg-white text-black font-bold py-3 rounded-lg hover:bg-gray-200 active:scale-95 transition-all duration-300 shadow-lg shadow-white/10 animate-subtle-fade-in" style="animation-delay: 200ms;">Giriş Yap</button>
+                <p id="error-message" class="text-red-500 text-sm h-4"></p>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Video Oynatıcı Modalı -->
+    <div id="video-modal" class="fixed inset-0 bg-black/80 backdrop-blur-lg flex items-center justify-center z-50 hidden fade-in p-4">
+        <div class="w-full max-w-4xl bg-[#111] border border-[#222] rounded-2xl shadow-2xl p-4 md:p-6 relative animate-subtle-fade-in">
+            <button id="close-modal-btn" class="absolute -top-3 -right-3 w-8 h-8 md:w-10 md:h-10 bg-white text-black rounded-full flex items-center justify-center text-2xl font-bold hover:scale-110 transition-transform z-10">&times;</button>
+            <div class="flex justify-between items-center mb-4">
+                 <h2 id="video-modal-title" class="text-xl md:text-2xl font-bold">Kurs Başlığı</h2>
+            </div>
+            <div class="aspect-video bg-black rounded-lg overflow-hidden">
+                <video id="course-video" width="100%" height="100%" controls autoplay>
+                    <source src="" type="video/mp4">
+                    Tarayıcınız video etiketini desteklemiyor.
+                </video>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bölüm Şifre Modalı -->
+    <div id="section-password-modal" class="fixed inset-0 bg-black/80 backdrop-blur-lg flex items-center justify-center z-50 hidden fade-in p-4">
+        <div class="w-full max-w-sm bg-[#111] border border-[#222] rounded-2xl shadow-2xl p-8 space-y-6 text-center animate-subtle-fade-in">
+            <h2 class="text-xl font-bold text-white">Bölüm Kilitli</h2>
+            <p class="text-gray-400 text-sm">Bu bölüme erişmek için şifreyi girmeniz gerekmektedir.</p>
+            <form id="section-password-form">
+                <div class="relative my-4">
+                     <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                    </span>
+                    <input type="password" id="section-password" placeholder="Bölüm Şifresi" class="w-full bg-black border-2 border-[#333] text-white placeholder-gray-500 rounded-lg py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/50 transition-all duration-300">
+                </div>
+                <div class="flex gap-4">
+                    <button type="button" id="modal-cancel-btn" class="w-full bg-[#222] text-white font-bold py-3 rounded-lg hover:bg-[#333] active:scale-95 transition-all duration-300">İptal</button>
+                    <button type="submit" class="w-full bg-white text-black font-bold py-3 rounded-lg hover:bg-gray-200 active:scale-95 transition-all duration-300">Giriş</button>
+                </div>
+                 <p id="section-error-message" class="text-red-500 text-sm h-4 pt-2"></p>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="flex min-h-screen hidden">
+        <!-- Sidebar -->
+        <aside class="w-80 flex-shrink-0 bg-[#0A0A0A] border-r border-[#1a1a1a] flex flex-col justify-between p-6">
+            <div>
+                 <div class="mb-12 animate-subtle-fade-in">
+                    <p class="text-xs font-thin text-gray-400 tracking-[0.7em]">STOID</p>
+                    <h1 class="text-4xl font-extralight text-white tracking-[0.1em]">EVOLUTION</h1>
+                </div>
+                <nav class="flex flex-col space-y-2">
+                    <a href="https://whop.com/experiences/exp_yoPGyfuUo9n95T" target="_blank" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 font-medium animate-subtle-fade-in" style="animation-delay: 100ms;">
+                        <svg class="h-5 w-5 mr-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Topluluk</a>
+                    <a href="#war-room" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 font-medium animate-subtle-fade-in" style="animation-delay: 200ms;" onclick="showSection('war-room', this)">
+                        <svg class="h-5 w-5 mr-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                        War Room
+                    </a>
+                    <a href="#kaynaklar" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 font-medium active animate-subtle-fade-in" style="animation-delay: 300ms;" onclick="showSection('kaynaklar', this)">
+                         <svg class="h-5 w-5 mr-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>Kaynaklar</a>
+                    <a href="#dropshipping" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 font-medium animate-subtle-fade-in" style="animation-delay: 400ms;" onclick="showSection('dropshipping', this)">
+                        <svg class="h-5 w-5 mr-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        Dropshipping
+                    </a>
+                    <a href="#reklam" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 font-medium animate-subtle-fade-in" style="animation-delay: 500ms;" onclick="showSection('reklam', this)">
+                        <svg class="h-5 w-5 mr-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg>
+                        Reklam & PR Ajansı
+                    </a>
+                    <a href="#digital-marketing" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 font-medium animate-subtle-fade-in" style="animation-delay: 600ms;" onclick="showSection('digital-marketing', this)">
+                        <svg class="h-5 w-5 mr-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                        Digital Marketing
+                    </a>
+                    <a href="#youtube" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 font-medium animate-subtle-fade-in" style="animation-delay: 700ms;" onclick="showSection('youtube', this)">
+                      <svg class="h-5 w-5 mr-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10C3.73 6.66 5.1 6.33 6.5 6c1.4-.33 2.9-.5 4.5-.5s3.1.17 4.5.5c1.4.33 2.77.66 4 1a24.12 24.12 0 0 1 0 10c-1.23.34-2.6.67-4 1-1.4.33-2.9.5-4.5.5s-3.1-.17-4.5-.5c-1.4-.33-2.77-.66-4-1z"/><path d="m10 15 5-3-5-3z"/></svg>
+                        YT Otomasyon
+                    </a>
+                     <a href="#yapay-zeka" class="sidebar-link flex items-center p-3 rounded-lg text-gray-300 font-medium animate-subtle-fade-in" style="animation-delay: 800ms;" onclick="showSection('yapay-zeka', this)">
+                      <svg class="h-5 w-5 mr-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        Yapay Zeka
+                    </a>
+                </nav>
+            </div>
+            <div>
+                 <a href="#" class="sidebar-link flex items-center p-3 rounded-lg text-gray-400 font-medium animate-subtle-fade-in" style="animation-delay: 900ms;" onclick="logout()">
+                     <svg class="h-5 w-5 mr-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>Çıkış Yap</a>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-12 overflow-y-auto bg-[#050505]">
+            <section id="war-room" class="section flex-col">
+                <h1 class="text-5xl font-extrabold mb-2 text-white animate-subtle-fade-in section-title" style="animation-delay: 100ms;">War Room</h1>
+                <p class="text-gray-400 mb-10 animate-subtle-fade-in" style="animation-delay: 200ms;">Tüm stratejik araçlara, kaynaklara ve hizmetlere tek bir yerden erişin. Burası sizin komuta merkeziniz.</p>
+                
+                <!-- Kaynaklar -->
+                <h2 class="text-3xl font-bold mb-6 mt-12 border-b border-gray-700 pb-2 text-white animate-subtle-fade-in section-title" style="animation-delay: 300ms;">Kaynaklar</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                     <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 400ms;"><div class="mb-4 bg-black/50 w-12 h-12 rounded-xl flex items-center justify-center"><svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div><h3 class="text-xl font-bold text-white mb-2">Video Materyalleri</h3><p class="text-gray-400 text-sm flex-grow mb-6">Tüm eğitim videolarına buradan ulaşabilirsiniz.</p><a href="https://drive.google.com/drive/folders/1Gc25Aq4nxbCYVgW1qn8jLtkT4XVaPhnS?usp=sharing" target="_blank" class="font-semibold text-white group mt-auto">Videolara Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                </div>
+
+                <!-- Dropshipping -->
+                <h2 class="text-3xl font-bold mb-6 mt-12 border-b border-gray-700 pb-2 text-white animate-subtle-fade-in section-title" style="animation-delay: 500ms;">Dropshipping</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 600ms;"><h3 class="text-xl font-bold text-white mb-2">Tedarikçi Veritabanı</h3><p class="text-gray-400 text-sm flex-grow mb-6">Güvenilir ve karlı ürünler sunan en iyi tedarikçilere anında erişin.</p><a href="https://docs.google.com/spreadsheets/d/1pqAMN32waZll4vOA3yFjt4fVRGBaArrvigsEoU4pwDo/edit?usp=sharing" target="_blank" class="font-semibold text-white group mt-auto">Veritabanına Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 700ms;"><h3 class="text-xl font-bold text-white mb-2">Kazanan Ürün Analizi</h3><p class="text-gray-400 text-sm flex-grow mb-6">Facebook Reklam Kütüphanesi ile pazarın nabzını tutun ve en çok satan ürünleri keşfedin.</p><a href="https://tr-tr.facebook.com/ads/library/?active_status=active&ad_type=political_and_issue_ads&country=TR&is_targeted_country=false&media_type=all" target="_blank" class="font-semibold text-white group mt-auto">Analiz Et <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 800ms;"><h3 class="text-xl font-bold text-white mb-2">Otomasyon Yazılımları</h3><p class="text-gray-400 text-sm flex-grow mb-6">Sipariş takibi, envanter yönetimi ve müşteri hizmetleri süreçlerinizi otomatikleştirin.</p><a href="#" class="font-semibold text-white group mt-auto">Yazılımları Gör <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 900ms;"><h3 class="text-xl font-bold text-white mb-2">Bulunan Ürünler</h3><p class="text-gray-400 text-sm flex-grow mb-6">Topluluğun bulduğu ve paylaştığı potansiyel kazanan ürünleri bu listede görün ve kendi ürünlerinizi ekleyin.</p><a href="https://docs.google.com/spreadsheets/d/1B94jajo5iqje01B-rD_95-Q-oACmk46TFp0FIXeD0Pc/edit?usp=sharing" target="_blank" class="font-semibold text-white group mt-auto">Listeye Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                </div>
+
+                <!-- YT Otomasyon -->
+                <h2 class="text-3xl font-bold mb-6 mt-12 border-b border-gray-700 pb-2 text-white animate-subtle-fade-in section-title" style="animation-delay: 1000ms;">YT Otomasyon</h2>
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 1100ms;"><div class="flex items-start justify-between mb-4"><h3 class="text-xl font-bold text-white">Metin Yazma</h3><span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">1</span></div><p class="text-gray-400 text-sm flex-grow mb-6">Videonuzun senaryosunu, başlığını ve açıklamasını ChatGPT'ye saniyeler içinde yazdırın.</p><a href="https://chat.openai.com/" target="_blank" class="font-semibold text-white group mt-auto">ChatGPT'ye Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 1200ms;"><div class="flex items-start justify-between mb-4"><h3 class="text-xl font-bold text-white">Görsel Oluşturma</h3><span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">2</span></div><p class="text-gray-400 text-sm flex-grow mb-6">Videonuz için dikkat çekici görselleri ve kapak fotoğraflarını (thumbnail) yapay zeka ile oluşturun.</p><a href="https://ideogram.ai/" target="_blank" class="font-semibold text-white group mt-auto">Görsel Aracına Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 1300ms;"><div class="flex items-start justify-between mb-4"><h3 class="text-xl font-bold text-white">Hareketlendirme</h3><span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">3</span></div><p class="text-gray-400 text-sm flex-grow mb-6">Oluşturduğunuz görselleri yapay zeka ile canlandırarak videonuza dinamizm katın.</p><a href="https://hailuoai.video/" target="_blank" class="font-semibold text-white group mt-auto">Animasyon Aracına Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 1400ms;"><div class="flex items-start justify-between mb-4"><h3 class="text-xl font-bold text-white">Seslendirme</h3><span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">4</span></div><p class="text-gray-400 text-sm flex-grow mb-6">Metninizi doğal ve akıcı bir sese dönüştürmek için yapay zeka seslendirme araçlarını kullanın.</p><a href="https://elevenlabs.io/" target="_blank" class="font-semibold text-white group mt-auto">Ses Aracına Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 1500ms;"><div class="flex items-start justify-between mb-4"><h3 class="text-xl font-bold text-white">Video Düzenleme</h3><span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">5</span></div><p class="text-gray-400 text-sm flex-grow mb-6">Tüm materyallerinizi birleştirerek videoyu oluşturan yapay zeka video düzenleyicilerini kullanın.</p><a href="https://www.capcut.com/" target="_blank" class="font-semibold text-white group mt-auto">Video Editörüne Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 1600ms;"><div class="flex items-start justify-between mb-4"><h3 class="text-xl font-bold text-white">Video Yayınlama</h3><span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">6</span></div><p class="text-gray-400 text-sm flex-grow mb-6">Videonuzun başlık, açıklama ve etiketlerini SEO'ya uygun şekilde yapay zekaya hazırlatın.</p><a href="https://www.youtube.com/" target="_blank" class="font-semibold text-white group mt-auto">YouTube'a Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                </div>
+
+                <!-- Diğer bölümler buraya eklenebilir -->
+            </section>
+            
+            <section id="kaynaklar" class="section flex-col">
+                <h1 class="text-5xl font-extrabold mb-2 text-white animate-subtle-fade-in section-title">Kaynaklar</h1>
+                <p class="text-gray-400 mb-10 animate-subtle-fade-in" style="animation-delay: 200ms;">Eğitim materyallerine, dokümanlara ve faydalı bilgilere buradan erişin.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col">
+                        <div class="mb-4 bg-black/50 w-12 h-12 rounded-xl flex items-center justify-center"><svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+                        <h3 class="text-xl font-bold text-white mb-2">Video Materyalleri</h3>
+                        <p class="text-gray-400 text-sm flex-grow mb-6">Tüm eğitim videolarına buradan ulaşabilirsiniz.</p>
+                         <a href="https://drive.google.com/drive/folders/1Gc25Aq4nxbCYVgW1qn8jLtkT4XVaPhnS?usp=sharing" target="_blank" class="font-semibold text-white group mt-auto">Videolara Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="dropshipping" class="section flex-col">
+                <h1 class="text-5xl font-extrabold mb-2 text-white animate-subtle-fade-in section-title">Dropshipping</h1>
+                <p class="text-gray-400 mb-10 animate-subtle-fade-in" style="animation-delay: 200ms;">E-ticaretin geleceği olan dropshipping ile sıfır sermayeyle başlayarak kendi işinizi kurun. Kanıtlanmış stratejiler ve araçlarla başarıya ulaşın.</p>
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 300ms;"><h3 class="text-xl font-bold text-white mb-2">Tedarikçi Veritabanı</h3><p class="text-gray-400 text-sm flex-grow mb-6">Güvenilir ve karlı ürünler sunan en iyi tedarikçilere anında erişin.</p><a href="https://docs.google.com/spreadsheets/d/1pqAMN32waZll4vOA3yFjt4fVRGBaArrvigsEoU4pwDo/edit?usp=sharing" target="_blank" class="font-semibold text-white group mt-auto">Veritabanına Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 400ms;"><h3 class="text-xl font-bold text-white mb-2">Kazanan Ürün Analizi</h3><p class="text-gray-400 text-sm flex-grow mb-6">Facebook Reklam Kütüphanesi ile pazarın nabzını tutun ve en çok satan ürünleri keşfedin.</p><a href="https://tr-tr.facebook.com/ads/library/?active_status=active&ad_type=political_and_issue_ads&country=TR&is_targeted_country=false&media_type=all" target="_blank" class="font-semibold text-white group mt-auto">Analiz Et <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 500ms;"><h3 class="text-xl font-bold text-white mb-2">Otomasyon Yazılımları</h3><p class="text-gray-400 text-sm flex-grow mb-6">Sipariş takibi, envanter yönetimi ve müşteri hizmetleri süreçlerinizi otomatikleştirin.</p><a href="#" class="font-semibold text-white group mt-auto">Yazılımları Gör <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                     <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 600ms;"><h3 class="text-xl font-bold text-white mb-2">Bulunan Ürünler</h3><p class="text-gray-400 text-sm flex-grow mb-6">Topluluğun bulduğu ve paylaştığı potansiyel kazanan ürünleri bu listede görün ve kendi ürünlerinizi ekleyin.</p><a href="https://docs.google.com/spreadsheets/d/1B94jajo5iqje01B-rD_95-Q-oACmk46TFp0FIXeD0Pc/edit?usp=sharing" target="_blank" class="font-semibold text-white group mt-auto">Listeye Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                </div>
+            </section>
+            
+            <section id="reklam" class="section flex-col">
+                <h1 class="text-5xl font-extrabold mb-2 text-white animate-subtle-fade-in section-title">Reklam & PR Ajansı</h1>
+                <p class="text-gray-400 mb-10 animate-subtle-fade-in" style="animation-delay: 200ms;">Markanız için etkili reklam ve halkla ilişkiler stratejileri.</p>
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 300ms;"><h3 class="text-xl font-bold text-white mb-2">Kampanya Yönetimi</h3><p class="text-gray-400 text-sm flex-grow mb-6">Hedef odaklı reklam kampanyaları oluşturun.</p><a href="#" class="font-semibold text-white group mt-auto">Planla <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 400ms;"><h3 class="text-xl font-bold text-white mb-2">Marka Stratejisi</h3><p class="text-gray-400 text-sm flex-grow mb-6">Marka kimliğinizi güçlendirin.</p><a href="#" class="font-semibold text-white group mt-auto">Geliştir <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                </div>
+            </section>
+
+            <section id="digital-marketing" class="section flex-col">
+                <h1 class="text-5xl font-extrabold mb-2 text-white animate-subtle-fade-in section-title">Digital Marketing</h1>
+                <p class="text-gray-400 mb-10 animate-subtle-fade-in" style="animation-delay: 200ms;">Markanızı dijital dünyada bir sonraki seviyeye taşıyın. En güncel pazarlama stratejileri, otomasyon araçları ve analiz yöntemleriyle rekabette öne çıkın.</p>
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 300ms;"><h3 class="text-xl font-bold text-white mb-2">İçerik Pazarlaması</h3><p class="text-gray-400 text-sm flex-grow mb-6">Hedef kitlenizin ilgisini çekecek, değer yaratan ve etkileşimi artıran blog, video ve sosyal medya içerikleri oluşturun.</p><a href="#" class="font-semibold text-white group mt-auto">Stratejileri Öğren <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 400ms;"><h3 class="text-xl font-bold text-white mb-2">E-posta Otomasyonu</h3><p class="text-gray-400 text-sm flex-grow mb-6">Müşteri yolculuğunu kişiselleştirilmiş e-posta serileriyle otomatikleştirin, sadakati ve satışları artırın.</p><a href="#" class="font-semibold text-white group mt-auto">Akışları Keşfet <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 500ms;"><h3 class="text-xl font-bold text-white mb-2">Performans Analizi</h3><p class="text-gray-400 text-sm flex-grow mb-6">Google Analytics ve diğer analiz araçlarıyla kampanyalarınızın yatırım getirisini (ROI) ölçün ve veriye dayalı kararlar alın.</p><a href="#" class="font-semibold text-white group mt-auto">Raporları İncele <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                </div>
+            </section>
+            
+            <section id="youtube" class="section flex-col">
+                <h1 class="text-5xl font-extrabold mb-2 text-white animate-subtle-fade-in section-title">YT Otomasyon</h1>
+                <p class="text-gray-400 mb-10 animate-subtle-fade-in" style="animation-delay: 200ms;">"Faceless" (yüzünüzü göstermeden) kanallar oluşturarak pasif gelir elde edin. İçerik üretiminden yayınlamaya kadar tüm süreçleri adım adım yapay zeka ile otomatikleştirin.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Adım 1 -->
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 300ms;">
+                        <div class="flex items-start justify-between mb-4">
+                            <h3 class="text-xl font-bold text-white">Metin Yazma</h3>
+                            <span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">1</span>
+                        </div>
+                        <p class="text-gray-400 text-sm flex-grow mb-6">Videonuzun senaryosunu, başlığını ve açıklamasını ChatGPT'ye saniyeler içinde yazdırın.</p>
+                        <a href="https://chat.openai.com/" target="_blank" class="font-semibold text-white group mt-auto">ChatGPT'ye Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a>
+                    </div>
+                    <!-- Adım 2 -->
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 400ms;">
+                         <div class="flex items-start justify-between mb-4">
+                            <h3 class="text-xl font-bold text-white">Görsel Oluşturma</h3>
+                            <span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">2</span>
+                        </div>
+                        <p class="text-gray-400 text-sm flex-grow mb-6">Videonuz için dikkat çekici görselleri ve kapak fotoğraflarını (thumbnail) yapay zeka ile oluşturun.</p>
+                        <a href="https://ideogram.ai/" target="_blank" class="font-semibold text-white group mt-auto">Görsel Aracına Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a>
+                    </div>
+                    <!-- Adım 3 -->
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 500ms;">
+                         <div class="flex items-start justify-between mb-4">
+                            <h3 class="text-xl font-bold text-white">Hareketlendirme</h3>
+                            <span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">3</span>
+                        </div>
+                        <p class="text-gray-400 text-sm flex-grow mb-6">Oluşturduğunuz görselleri yapay zeka ile canlandırarak videonuza dinamizm katın.</p>
+                        <a href="https://hailuoai.video/" target="_blank" class="font-semibold text-white group mt-auto">Animasyon Aracına Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a>
+                    </div>
+                    <!-- Adım 4 -->
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 600ms;">
+                         <div class="flex items-start justify-between mb-4">
+                            <h3 class="text-xl font-bold text-white">Seslendirme</h3>
+                            <span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">4</span>
+                        </div>
+                        <p class="text-gray-400 text-sm flex-grow mb-6">Metninizi doğal ve akıcı bir sese dönüştürmek için yapay zeka seslendirme araçlarını kullanın.</p>
+                        <a href="https://elevenlabs.io/" target="_blank" class="font-semibold text-white group mt-auto">Ses Aracına Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a>
+                    </div>
+                    <!-- Adım 5 -->
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 700ms;">
+                        <div class="flex items-start justify-between mb-4">
+                            <h3 class="text-xl font-bold text-white">Video Düzenleme</h3>
+                            <span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">5</span>
+                        </div>
+                        <p class="text-gray-400 text-sm flex-grow mb-6">Tüm materyallerinizi birleştirerek videoyu oluşturan yapay zeka video düzenleyicilerini kullanın.</p>
+                        <a href="https://www.capcut.com/" target="_blank" class="font-semibold text-white group mt-auto">Video Editörüne Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a>
+                    </div>
+                     <!-- Adım 6 -->
+                    <div class="card yt-card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 800ms;">
+                        <div class="flex items-start justify-between mb-4">
+                            <h3 class="text-xl font-bold text-white">Video Yayınlama</h3>
+                            <span class="step-number bg-white/10 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center text-lg flex-shrink-0">6</span>
+                        </div>
+                        <p class="text-gray-400 text-sm flex-grow mb-6">Videonuzun başlık, açıklama ve etiketlerini SEO'ya uygun şekilde yapay zekaya hazırlatın.</p>
+                        <a href="https://www.youtube.com/" target="_blank" class="font-semibold text-white group mt-auto">YouTube'a Git <span class="group-hover:ml-2 transition-all duration-300">→</span></a>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="yapay-zeka" class="section flex-col">
+                <h1 class="text-5xl font-extrabold mb-2 text-white animate-subtle-fade-in section-title">Yapay Zeka</h1>
+                <p class="text-gray-400 mb-10 animate-subtle-fade-in" style="animation-delay: 200ms;">Yapay zekanın gücünü işinize entegre ederek verimliliği artırın, maliyetleri düşürün ve yenilikçi çözümler üretin.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 300ms;"><h3 class="text-xl font-bold text-white mb-2">AI İçerik Üretimi</h3><p class="text-gray-400 text-sm flex-grow mb-6">Blog yazıları, sosyal medya gönderileri ve reklam metinlerinizi saniyeler içinde üreten en iyi yapay zeka araçları.</p><a href="#" class="font-semibold text-white group mt-auto">En İyi Araçlar <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                    <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 400ms;"><h3 class="text-xl font-bold text-white mb-2">Veri Analizi ve Tahmin</h3><p class="text-gray-400 text-sm flex-grow mb-6">Müşteri davranışlarını analiz edin, pazar trendlerini tahmin edin ve yapay zeka ile veriye dayalı stratejik kararlar alın.</p><a href="#" class="font-semibold text-white group mt-auto">Analize Başla <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                     <div class="card animated-element rounded-2xl p-6 flex flex-col" style="animation-delay: 500ms;"><h3 class="text-xl font-bold text-white mb-2">Kişiselleştirilmiş Deneyim</h3><p class="text-gray-400 text-sm flex-grow mb-6">Yapay zeka destekli sohbet botları ve öneri sistemleri ile müşterilerinize 7/24 kesintisiz ve kişisel bir deneyim sunun.</p><a href="#" class="font-semibold text-white group mt-auto">Çözümleri Keşfet <span class="group-hover:ml-2 transition-all duration-300">→</span></a></div>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+
+    <script>
+        const loginScreen = document.getElementById('login-screen');
+        const dashboard = document.getElementById('dashboard');
+        const loginForm = document.getElementById('login-form');
+        const passwordInput = document.getElementById('password');
+        const errorMessage = document.getElementById('error-message');
+
+        const chatWindow = document.getElementById('chat-window');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        
+        const videoModal = document.getElementById('video-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const videoModalTitle = document.getElementById('video-modal-title');
+        const courseVideo = document.getElementById('course-video');
+        const videoPlayerTriggers = document.querySelectorAll('.video-player-trigger');
+
+        const sectionPasswordModal = document.getElementById('section-password-modal');
+        const sectionPasswordForm = document.getElementById('section-password-form');
+        const sectionPasswordInput = document.getElementById('section-password');
+        const sectionErrorMessage = document.getElementById('section-error-message');
+        const modalCancelBtn = document.getElementById('modal-cancel-btn');
+
+        let lastActiveLink = null;
+        let targetSection = '';
+
+        const lockedSections = {
+            'reklam': 'p2rbLC92fuxx',
+            'yapay-zeka': 'p2rbLC92fuxx',
+            'war-room': 'p2rbLC92fuxx'
+        };
+        
+        // Canvas Animation
+        const canvas = document.getElementById('login-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+        const particleCount = Math.floor(canvas.width / 20);
+        let animationFrameId;
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height;
+                this.speed = 3 + Math.random() * 5;
+                this.length = Math.random() * 60 + 30;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.y += this.speed;
+                if (this.y > canvas.height) { this.reset(); }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x, this.y + this.length);
+                ctx.strokeStyle = `rgba(255, 60, 60, ${this.opacity})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) { particles.push(new Particle()); }
+        }
+
+        function animate() {
+            if(!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            animationFrameId = requestAnimationFrame(animate);
+        }
+
+        function startAnimation() { if (!animationFrameId) { initParticles(); animate(); } }
+        function stopAnimation() { if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; if(ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); } }
+
+        window.addEventListener('resize', () => {
+            if(canvas){
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                if (loginScreen && !loginScreen.classList.contains('hidden')) {
+                    initParticles();
+                }
+            }
+        });
+
+        // Login/Logout Logic
+        if (loginForm) {
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                errorMessage.textContent = '';
+                passwordInput.classList.remove('shake-error', 'border-red-500');
+                
+                if (passwordInput.value === '112112') { 
+                    stopAnimation();
+                    loginScreen.style.animation = 'fadeOut 0.5s cubic-bezier(0.7, 0, 0.84, 0) forwards';
+                    setTimeout(() => {
+                        loginScreen.classList.add('hidden');
+                        dashboard.classList.remove('hidden');
+                        dashboard.classList.add('fade-in');
+                        document.body.style.overflow = 'auto';
+                    }, 500);
+                } else {
+                    passwordInput.classList.add('shake-error', 'border-red-500');
+                    errorMessage.textContent = 'Hatalı şifre. Lütfen tekrar deneyin.';
+                    setTimeout(() => passwordInput.classList.remove('shake-error'), 500);
+                }
+            });
+        }
+        
+        function logout() {
+            dashboard.style.animation = 'fadeOut 0.5s cubic-bezier(0.7, 0, 0.84, 0) forwards';
+             setTimeout(() => {
+                dashboard.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+                passwordInput.value = '';
+                passwordInput.classList.remove('border-red-500');
+                errorMessage.textContent = '';
+                loginScreen.style.animation = 'fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                document.body.style.overflow = 'hidden';
+                startAnimation();
+            }, 500);
+        }
+
+        function showSection(sectionId, clickedLink) {
+            if (lockedSections[sectionId]) {
+                targetSection = sectionId;
+                sectionPasswordModal.classList.remove('hidden');
+                return;
+            }
+            showSectionUnlocked(sectionId, clickedLink);
+        }
+        
+        function showSectionUnlocked(sectionId, clickedLink) {
+            document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+            const sectionToShow = document.getElementById(sectionId);
+            if(sectionToShow) sectionToShow.classList.add('active');
+
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            clickedLink.classList.add('active');
+            lastActiveLink = clickedLink;
+        }
+
+        // Section Password Modal Logic
+        if (sectionPasswordForm) {
+            sectionPasswordForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const enteredPassword = sectionPasswordInput.value;
+                const correctPassword = lockedSections[targetSection];
+
+                if (enteredPassword === correctPassword) {
+                    sectionPasswordModal.classList.add('hidden');
+                    sectionPasswordInput.value = '';
+                    sectionErrorMessage.textContent = '';
+                    const linkToActivate = document.querySelector(`.sidebar-link[href="#${targetSection}"]`);
+                    showSectionUnlocked(targetSection, linkToActivate);
+                } else {
+                    sectionPasswordInput.classList.add('shake-error');
+                    sectionErrorMessage.textContent = 'Hatalı bölüm şifresi.';
+                    setTimeout(() => sectionPasswordInput.classList.remove('shake-error'), 500);
+                }
+            });
+        }
+
+        if (modalCancelBtn) {
+            modalCancelBtn.addEventListener('click', () => {
+                sectionPasswordModal.classList.add('hidden');
+                sectionPasswordInput.value = '';
+                sectionErrorMessage.textContent = '';
+            });
+        }
+
+
+        // Chat functionality
+        if(chatForm){
+             chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const messageText = chatInput.value;
+                if (messageText.trim() === '') return;
+
+                addMessage(messageText, 'user', 'Siz');
+                chatInput.value = '';
+                
+                setTimeout(() => {
+                    addMessage('Bu harika bir fikir!', 'bot', 'Ömer');
+                }, 1000 + Math.random() * 1000);
+            });
+        }
+
+        function addMessage(text, sender, name) {
+            if(!chatWindow) return;
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const messageWrapper = document.createElement('div');
+            messageWrapper.classList.add('message-wrapper', 'message-in');
+            messageWrapper.classList.add(sender);
+            
+            const messageBubble = document.createElement('div');
+            messageBubble.classList.add('message-bubble');
+
+            messageBubble.innerHTML = `
+                <p class="sender-name">${name}</p>
+                <p class="message-text">${text}</p>
+                <p class="timestamp">${time}</p>
+            `;
+            
+            messageWrapper.appendChild(messageBubble);
+            chatWindow.appendChild(messageWrapper);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+        
+        // Video Modal Logic
+        function openVideoPlayer(videoSrc, title) {
+            if (videoModal && courseVideo && videoModalTitle) {
+                videoModalTitle.textContent = title;
+                courseVideo.src = videoSrc;
+                videoModal.classList.remove('hidden');
+            }
+        }
+
+        function closeVideoPlayer() {
+             if (videoModal && courseVideo) {
+                videoModal.classList.add('hidden');
+                courseVideo.pause();
+                courseVideo.src = "";
+            }
+        }
+
+        videoPlayerTriggers.forEach(button => {
+            button.addEventListener('click', () => {
+                const videoSrc = button.dataset.videoSrc;
+                const videoTitle = button.dataset.videoTitle;
+                openVideoPlayer(videoSrc, videoTitle);
+            });
+        });
+        
+        if(closeModalBtn) {
+            closeModalBtn.addEventListener('click', closeVideoPlayer);
+        }
+        if(videoModal){
+             videoModal.addEventListener('click', (e) => {
+                if (e.target === videoModal) {
+                    closeVideoPlayer();
+                }
+            });
+        }
+
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const defaultLink = document.querySelector('.sidebar-link[href="#kaynaklar"]');
+            if (defaultLink) {
+                 showSection('kaynaklar', defaultLink);
+                 lastActiveLink = defaultLink;
+            }
+            startAnimation();
+
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
